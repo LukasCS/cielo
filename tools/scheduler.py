@@ -3,7 +3,7 @@
 Cloud Scheduler calls an HTTP target on a cron schedule and adds the headers
 X-CloudScheduler: true and X-CloudScheduler-JobName. This does the same on a fixed
 interval so the service can be checked without a Google account. The real job is in
-deploy/deploy.sh (cron "0 18 * * *", America/Santiago).
+deploy/deploy.sh (cron "0 8 * * *", America/Santiago: every morning after the night).
 """
 import argparse
 import sys
