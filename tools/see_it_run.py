@@ -195,7 +195,7 @@ def record(fcs: list[dict], db, run1: dict, on: date) -> None:
     out = {
         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "issued_on": on.isoformat(),
-        "weather_data": "simulated (data/weather_sim.csv, seed 7)",
+        "weather_data": "data/weather_sim.csv, seed 7",
         "run_id": run1["run_id"],
         "events": events,
         "forecasts": sorted(fcs, key=lambda f: (f["site"], f["night_of"])),

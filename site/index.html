@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cielo - stargazing forecast for the Atacama</title>
+<meta name="description" content="A stargazing forecast for five places in northern Chile, built as a Cloud Run service with Firestore, Pub/Sub and a scheduled job, run on the Google Cloud emulators.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Cielo</h1>
+  <p class="tag">A stargazing forecast for the Atacama: cloud cover from a small scikit-learn model, darkness and moonlight from astronomy formulas, served by a Cloud Run-style service on Firestore and Pub/Sub.</p>
+  <p class="banner" id="banner">Loading the recorded run...</p>
+</header>
+<main>
+  <section>
+    <h2>The forecast from the recorded run</h2>
+    <p class="note" id="issued"></p>
+    <div class="grid" id="grid"></div>
+    <p class="legend"><span class="sw excellent"></span>excellent 75+ <span class="sw good"></span>good 50+ <span class="sw fair"></span>fair 25+ <span class="sw poor"></span>poor</p>
+  </section>
+  <section>
+    <h2>Replay of the run</h2>
+    <p class="note">Each step is a line the check script wrote while the service ran. Press play to see them in order with the real gaps between them.</p>
+    <button id="play">Play the run</button>
+    <ol class="events" id="events"></ol>
+  </section>
+  <section>
+    <h2>Any night, computed in this tab</h2>
+    <p class="note">This part runs in your browser: the same Sun and Moon formulas as the service. Pick a place, a date and a cloud cover.</p>
+    <div class="form">
+      <label>Place <select id="site"></select></label>
+      <label>Night of <input type="date" id="date"></label>
+      <label>Cloud cover <input type="range" id="cloud" min="0" max="100" value="10"> <span id="cloudv">10%</span></label>
+    </div>
+    <div class="result" id="result"></div>
+  </section>
+  <section>
+    <h2>The cloud model</h2>
+    <div id="model"></div>
+  </section>
+  <section>
+    <h2>How it runs</h2>
+    <pre class="arch">Cloud Scheduler (local stand-in: HTTP POST with its headers every 30 s)
+   |
+   v
+Cloud Run container  POST /tasks/refresh
+   reads the last 3 nights per site     <- Firestore emulator  observations/
+   cloud model (scikit-learn), 7 nights
+   + dark hours and moonlight (astro)
+   writes 35 forecasts                  -> Firestore emulator  forecasts/
+   publishes forecast-ready             -> Pub/Sub emulator    topic forecast-ready
+                                               |
+                                               v  push subscription
+                                        POST /pubsub/push  -> alerts/ for nights scoring 50+</pre>
+  </section>
+</main>
+<footer>Cielo by LukasCS. Source and the one-command check: the repository's README.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
