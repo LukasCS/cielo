@@ -119,8 +119,10 @@ def night(site: str, lat: float, lon: float, night_of: date, tz: str = "America/
           step_min: int = 5) -> Night:
     """Darkness of the night that starts on `night_of` (local noon to next local noon)."""
     zone = ZoneInfo(tz)
-    start = datetime.combine(night_of, time(12, 0), tzinfo=zone)
-    steps = 24 * 60 // step_min
+    # Work in UTC: on the nights the clocks change, local noon to local noon is 23 or 25 hours.
+    start = datetime.combine(night_of, time(12, 0), tzinfo=zone).astimezone(timezone.utc)
+    end = datetime.combine(night_of + timedelta(days=1), time(12, 0), tzinfo=zone).astimezone(timezone.utc)
+    steps = round((end - start).total_seconds() / 60) // step_min
     dark = moonless = 0
     first = last = None
     for i in range(steps):
@@ -131,7 +133,7 @@ def night(site: str, lat: float, lon: float, night_of: date, tz: str = "America/
             last = t
             if moon_altitude(t, lat, lon) < -0.833:
                 moonless += 1
-    midnight = datetime.combine(night_of + timedelta(days=1), time(0, 0), tzinfo=zone)
+    midnight = datetime.combine(night_of + timedelta(days=1), time(0, 0), tzinfo=zone).astimezone(timezone.utc)
     h = step_min / 60.0
     fmt = lambda x: x.astimezone(zone).strftime("%H:%M") if x else None  # noqa: E731
     return Night(site, night_of.isoformat(), round(dark * h, 2), round(moonless * h, 2),

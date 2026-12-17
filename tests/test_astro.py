@@ -44,7 +44,8 @@ def test_moon_illumination_within_one_percent():
 
 def test_dark_hours_match_ephem_twilight():
     lat, lon = -22.911, -68.2
-    for d in (date(2026, 6, 21), date(2026, 12, 17), date(2027, 3, 20)):
+    # 2026-04-04 and 2026-09-05 are the nights the clocks change in Chile.
+    for d in (date(2026, 6, 21), date(2026, 12, 17), date(2027, 3, 20), date(2026, 4, 4), date(2026, 9, 5)):
         n = astro.night("x", lat, lon, d, step_min=2)
         o = _obs(lat, lon, datetime(d.year, d.month, d.day, 16, 0, tzinfo=timezone.utc))
         o.horizon = "-18"
