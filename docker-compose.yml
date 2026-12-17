@@ -1,0 +1,28 @@
+# Local copy of the Google Cloud setup. No Google account and no login are used:
+# the emulators run from the public Google Cloud CLI image and the clients point at them.
+name: cielo
+services:
+  firestore:
+    image: ${GCLOUD_IMAGE:-google/cloud-sdk:emulators}
+    command: gcloud emulators firestore start --host-port=0.0.0.0:8080 --project=cielo-local
+    ports: ["8780:8080"]
+  pubsub:
+    image: ${GCLOUD_IMAGE:-google/cloud-sdk:emulators}
+    command: gcloud beta emulators pubsub start --host-port=0.0.0.0:8085 --project=cielo-local
+    ports: ["8785:8085"]
+  cielo:
+    # The same container Cloud Run would run.
+    image: cielo-service:local
+    environment:
+      PORT: "8080"
+      GOOGLE_CLOUD_PROJECT: cielo-local
+      FIRESTORE_EMULATOR_HOST: firestore:8080
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+      REQUIRE_SCHEDULER_HEADER: "1"
+    ports: ["8781:8080"]
+    depends_on: [firestore, pubsub]
+  scheduler:
+    # Stands in for Cloud Scheduler: an HTTP call with Cloud Scheduler's headers on a timer.
+    image: cielo-service:local
+    command: python tools/scheduler.py --url http://cielo:8080/tasks/refresh --every ${SCHEDULE_SECONDS:-60} --first-after ${FIRST_AFTER:-20}
+    depends_on: [cielo]
