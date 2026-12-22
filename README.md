@@ -129,3 +129,13 @@ The model file is a pickle: train and run it with the same scikit-learn version.
   ephem 4.2.1.
 - Emulators: Google Cloud CLI `gcloud emulators firestore` and `gcloud beta emulators pubsub`.
 - Weather (for the real run): Open-Meteo Historical Weather API, CC BY 4.0.
+
+## Screenshots
+
+![Forecast from recorded run](shots/01-forecast-from-recorded-run.png)
+
+![Replay of the run](shots/02-replay-of-the-run.png)
+
+![New moon night computed in the tab](shots/03-new-moon-night-computed-in-the-tab.png)
+
+![Model and architecture](shots/04-model-and-architecture.png)
