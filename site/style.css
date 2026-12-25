@@ -35,4 +35,4 @@ table { border-collapse: collapse; width: 100%; }
 td, th { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; }
 pre.arch { background:#0e1428; padding:12px; border-radius:8px; overflow-x:auto; font-size:.85rem; }
 footer { color: var(--muted); font-size: .85rem; padding-bottom: 30px; }
-@media (max-width: 760px) { .grid { grid-template-columns: 110px repeat(7, 1fr); font-size:.7rem; } }
+@media (max-width: 760px) { .grid { grid-template-columns: 110px repeat(7, 1fr); font-size:.7rem; overflow-x: auto; } }
